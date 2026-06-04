@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Нийгмийн Судлал</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b24;
+  --bg3: #1e2535;
+  --bg4: #242c40;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e2e8f0;
+  --muted: #7c8ca8;
+  --hint: #4a556b;
+  --accent: #4f8ef7;
+  --accent2: #7eb8ff;
+  --gold: #d4a843;
+  --teal: #2dd4bf;
+  --sw: 270px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.7;overflow:hidden}
+
+.shell{display:flex;height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);min-width:var(--sw);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width .3s,min-width .3s}
+.sidebar.collapsed{width:0;min-width:0}
+.sb-head{padding:20px 18px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sb-icon{width:34px;height:34px;background:var(--bg3);border:1px solid rgba(212,168,67,0.4);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sb-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.3}
+.sb-sub{font-size:11px;color:var(--muted)}
+.prog-wrap{background:var(--border);border-radius:100px;height:3px;margin-bottom:5px}
+.prog-fill{height:3px;border-radius:100px;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .5s}
+.prog-lbl{font-size:11px;color:var(--muted)}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 0}
+.sb-nav::-webkit-scrollbar{width:3px}
+.sb-nav::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.nc-btn{display:flex;align-items:center;gap:9px;width:100%;padding:8px 14px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:12.5px;font-family:'DM Sans',sans-serif;text-align:left;transition:all .15s}
+.nc-btn:hover{background:var(--bg3);color:var(--text)}
+.nc-btn.active{color:var(--accent2);background:rgba(79,142,247,0.07)}
+.nc-dot{width:22px;height:22px;border-radius:50%;background:var(--bg3);border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;transition:all .15s;color:var(--muted)}
+.nc-btn.active .nc-dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.nc-btn.done .nc-dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.nc-info{flex:1;line-height:1.3}
+.nc-num{font-size:10px;color:var(--hint)}
+.nc-title{font-size:12.5px}
+.nc-arrow{font-size:11px;color:var(--hint);transition:transform .2s}
+.nc-btn.open .nc-arrow{transform:rotate(90deg)}
+.ns-wrap{overflow:hidden;max-height:0;transition:max-height .3s ease}
+.ns-wrap.open{max-height:260px}
+.ns-btn{display:flex;align-items:baseline;gap:7px;width:100%;padding:5px 14px 5px 45px;background:none;border:none;cursor:pointer;color:var(--hint);font-size:12px;font-family:'DM Sans',sans-serif;text-align:left;transition:color .15s;line-height:1.5}
+.ns-btn:hover{color:var(--muted)}
+.ns-btn.active{color:var(--accent2)}
+.ns-num{font-size:10px;color:var(--hint);flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:50px;padding:0 22px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.menu-btn{width:30px;height:30px;border-radius:6px;background:none;border:1px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px;transition:all .15s;flex-shrink:0}
+.menu-btn:hover{background:var(--bg3);color:var(--text)}
+.breadcrumb{font-size:13px;color:var(--muted);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb span{color:var(--text)}
+.vtabs{display:flex;gap:3px}
+.vtab{padding:5px 11px;border-radius:6px;font-size:12px;background:none;border:1px solid transparent;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all .15s}
+.vtab.active{background:var(--bg3);border-color:var(--border2);color:var(--text)}
+.vtab:hover:not(.active){color:var(--text)}
+
+.content{flex:1;overflow-y:auto}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ROADMAP */
+.rm-view{padding:32px 40px;max-width:740px;margin:0 auto}
+.rm-hero{text-align:center;padding:36px 0 40px;border-bottom:1px solid var(--border);margin-bottom:36px}
+.rm-tag{display:inline-block;font-size:11px;font-weight:500;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.rm-h1{font-family:'Noto Serif',serif;font-size:30px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:8px}
+.rm-desc{font-size:14px;color:var(--muted);max-width:420px;margin:0 auto 20px}
+.rm-stats{display:flex;gap:16px;justify-content:center}
+.rm-stat{text-align:center;padding:12px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:10px}
+.rm-sn{font-size:20px;font-weight:500;color:var(--text)}
+.rm-sl{font-size:11px;color:var(--muted);margin-top:2px}
+
+.rm-track{position:relative;padding-left:36px}
+.rm-vline{position:absolute;left:8px;top:16px;bottom:16px;width:2px;background:var(--border2)}
+.rm-stop{position:relative;margin-bottom:10px}
+.rm-dot{position:absolute;left:-30px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--border2);cursor:pointer;transition:all .2s;z-index:1}
+.rm-stop.open .rm-dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,142,247,0.12)}
+.rm-hd{display:flex;align-items:center;gap:11px;padding:13px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .18s}
+.rm-hd:hover{border-color:var(--border2);background:var(--bg3)}
+.rm-stop.open .rm-hd{border-color:rgba(79,142,247,0.3);border-radius:10px 10px 0 0;background:var(--bg3)}
+.rm-badge{font-size:11px;font-weight:500;padding:3px 10px;border-radius:100px;background:rgba(79,142,247,0.1);color:var(--accent2);white-space:nowrap;flex-shrink:0}
+.rm-ttl{flex:1;font-size:14px;font-weight:500;color:var(--text)}
+.rm-pg{font-size:11px;color:var(--hint);white-space:nowrap}
+.rm-arr{font-size:13px;color:var(--hint);transition:transform .22s}
+.rm-stop.open .rm-arr{transform:rotate(180deg)}
+.rm-body{background:var(--bg3);border:1px solid rgba(79,142,247,0.18);border-top:none;border-radius:0 0 10px 10px;overflow:hidden;max-height:0;transition:max-height .35s ease}
+.rm-stop.open .rm-body{max-height:500px}
+.rm-bi{padding:10px 14px;display:flex;flex-direction:column;gap:7px}
+.rm-sec{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);cursor:pointer;transition:all .15s}
+.rm-sec:hover{border-color:var(--border2);background:var(--bg4)}
+.rm-snum{font-size:11px;font-weight:500;color:var(--accent);min-width:22px;padding-top:2px}
+.rm-stitle{flex:1;font-size:13px;color:var(--muted);line-height:1.5}
+.rm-spg{font-size:11px;color:var(--hint);white-space:nowrap;padding-top:2px}
+
+/* READER */
+.rd-view{display:none;padding:36px 44px;max-width:700px;margin:0 auto}
+.rd-view.active{display:block}
+.rm-view.hidden{display:none}
+.ch-nav{display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.ch-back{padding:6px 13px;border-radius:6px;font-size:12px;background:var(--bg2);border:1px solid var(--border2);color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.ch-back:hover{background:var(--bg3);color:var(--text)}
+.ch-spacer{flex:1}
+.ch-counter{font-size:12px;color:var(--muted)}
+.ch-label{font-size:11px;font-weight:500;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.ch-title{font-family:'Noto Serif',serif;font-size:26px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.sec-block{margin-bottom:36px}
+.sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sec-icon{width:30px;height:30px;border-radius:7px;background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--accent);flex-shrink:0}
+.sec-htitle{font-size:16px;font-weight:500;color:var(--text);font-family:'Noto Serif',serif;flex:1;line-height:1.4}
+.sec-hpg{font-size:11px;color:var(--hint)}
+.sec-body{padding:16px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;border-left:3px solid rgba(79,142,247,0.35)}
+.sec-body p{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:10px}
+.sec-body p:last-child{margin-bottom:0}
+.kp-box{margin-top:12px;padding:12px 14px;background:var(--bg3);border-radius:8px}
+.kp-lbl{font-size:10px;font-weight:500;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}
+.kp-row{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted);margin-bottom:5px;line-height:1.5}
+.kp-row:last-child{margin-bottom:0}
+.kp-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:7px;flex-shrink:0}
+.dugnel{margin-top:28px;padding:18px;background:rgba(79,142,247,0.05);border:1px solid rgba(79,142,247,0.18);border-radius:10px}
+.dugnel-lbl{font-size:10px;font-weight:500;color:var(--accent2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}
+.dugnel p{font-size:14px;color:var(--muted);line-height:1.8}
+.rd-footer{display:flex;align-items:center;justify-content:space-between;padding:22px 0 40px;border-top:1px solid var(--border);margin-top:36px;gap:10px}
+.rf-btn{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:8px;background:var(--bg2);border:1px solid var(--border2);color:var(--muted);cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;transition:all .15s}
+.rf-btn:hover{background:var(--bg3);color:var(--text)}
+.rf-btn.primary{background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.28);color:var(--accent2)}
+.rf-btn.primary:hover{background:rgba(79,142,247,0.17)}
+
+@media(max-width:640px){
+  .sidebar{position:fixed;left:0;top:0;height:100vh;z-index:100;transform:translateX(-100%);transition:transform .3s}
+  .sidebar.mob-open{transform:translateX(0)}
+  .rm-view,.rd-view{padding:20px 16px}
+  .rm-h1{font-size:22px}
+  .ch-title{font-size:20px}
+  .rm-stats{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">📚</div>
+      <div>
+        <div class="sb-name">Нийгмийн Судлал</div>
+        <div class="sb-sub">Зохиолч: Н.Соёмбо</div>
+      </div>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="prog-lbl" id="prog-lbl">0 / 5 бүлэг уншсан</div>
+  </div>
+  <nav class="sb-nav" id="sb-nav"></nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="breadcrumb" id="bc">Нүүр хуудас</div>
+    <div class="vtabs">
+      <button class="vtab active" id="tab-rm" onclick="switchView('rm')">Замын зураг</button>
+      <button class="vtab" id="tab-rd" onclick="switchView('rd')">Уншлага</button>
+    </div>
+  </div>
+
+  <div class="content" id="content">
+
+    <div class="rm-view" id="rm-view">
+      <div class="rm-hero">
+        <div class="rm-tag">Нийгмийн Судлал</div>
+        <h1 class="rm-h1">Сурлагын замын зураг</h1>
+        <p class="rm-desc">Бүлэг бүрийг дарж нээнэ үү. Дэд сэдвийг дарвал уншлага руу шилжинэ.</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px;">✍️ Зохиолч: <span style="color:var(--gold)">Н.Соёмбо</span></p>
+        <div class="rm-stats">
+          <div class="rm-stat"><div class="rm-sn">5</div><div class="rm-sl">бүлэг</div></div>
+          <div class="rm-stat"><div class="rm-sn">20</div><div class="rm-sl">сэдэв</div></div>
+          <div class="rm-stat"><div class="rm-sn">94</div><div class="rm-sl">нийт хуудас</div></div>
+        </div>
+      </div>
+      <div class="rm-track" id="rm-track"><div class="rm-vline"></div></div>
+    </div>
+
+    <div class="rd-view" id="rd-view"></div>
+
+  </div>
+</main>
+</div>
+
+<script>
+const CHS = [
+  {
+    num:"I", s:"1", title:"Орон нутгийн өөрөө удирдах ёс", pages:"6–22",
+    secs:[
+      {n:"1.1", t:"Орон нутгийн өрчин ягваад чухал вэ?", pg:6,
+       body:["Орон нутгийн өрчин буюу хүрээлэн буй орчин нь иргэдийн өдөр тутмын амьдралд шууд нөлөөлдөг. Цэвэр агаар, аюулгүй гудамж, ногоон байгаль зэрэг нь иргэдийн эрүүл мэнд, аюулгүй байдлын үндэс болдог.",
+              "Орон нутгийнхаа орчноо хамгаалж, сайжруулахад иргэд бүр хувь нэмрээ оруулах чадвар болон үүрэгтэй. Хамтын хүчээр өөрчлөлт хийх боломж хэдийд ч байдаг."],
+       kp:["Орон нутгийн орчин иргэдийн амьдралын чанарт шууд нөлөөлдөг","Иргэд нутгийнхаа орчноо хамгаалах эрх, үүрэгтэй","Хамтын ажиллагаа нь өрчний хамгааллын гол хүч"]},
+      {n:"1.2", t:"Орон нутгийн амьдрал тулгамдаж буй асуудлыг хэрхэн ойлгох вэ?", pg:12,
+       body:["Тулгамдсан асуудлыг ойлгохын тулд иргэд өдөр тутмын амьдралдаа тулгарч буй бодит бэрхшээлүүдийг анхааралтай ажиглах шаардлагатай. Нийтийн тээвэр, боловсрол, эрүүл мэнд, дэд бүтэц зэрэг олон салбарт асуудлууд тулгардаг.",
+              "Асуудлыг нийт иргэдийн үүднээс харж, судалгаа хийх нь зүйтэй. Орон нутгийн хурал, иргэдийн санал асуулга зэрэг нь асуудлыг илрүүлэх чухал арга хэрэгсэл болдог."],
+       kp:["Тулгамдсан асуудлыг бодитоор тодорхойлох нь чухал","Иргэдийн санал, туршлагыг цуглуулж судлах","Нийтлэг асуудлыг нийтийн хүчээр шийдвэрлэнэ"]},
+      {n:"1.3", t:"Орон нутгийн тулгамдаж буй асуудлыг шийдвэрлэхэд хүүхдүүд хувь нэмрээ оруулах нь", pg:18,
+       body:["Хүүхдүүд нь ирээдүйн иргэд болохын хувьд орон нутгийн асуудалд санаа тавьж, шийдэл санал болгох бүрэн эрхтэй. Сурагчдын зөвлөл, залуучуудын байгуулллагад оролцсоноор иргэний оролцооны дадлага эзэмшдэг.",
+              "Хүүхдийн нүдээр харахад насанд хүрэгчдэд анзаарагдахгүй олон асуудал харагдаж болно. Тоглоомын талбай, сургуулийн орчин, замын аюулгүй байдал зэрэгт хүүхдүүдийн санал маш чухал юм."],
+       kp:["Хүүхдүүд нийгмийн идэвхтэй гишүүн","Сурагчдын зөвлөлөөр дамжуулан оролцоно","Хүүхдийн дуу хоолойг сонсох нь чухал"]},
+      {n:"1.4", t:"Бүлгийн дүгнэлт", pg:22,
+       body:["Орон нутгийн өөрөө удирдах ёс нь иргэдийн идэвхтэй оролцол дээр суурилдаг. Нутгийн иргэд өөрсдийн орчноо хамгаалж, тулгамдсан асуудлаа хамтран шийдвэрлэх замаар бие даасан, хөгжингүй нийгмийг бүрдүүлж болно."],
+       kp:["Иргэдийн оролцол нь ардчилсан нийгмийн тулгуур","Орон нутгийн хөгжил хамтын хүчнээс эхэлнэ","Хүүхдийн оролцооны эрхийг хүндэтгэх нь чухал"]}
+    ]
+  },
+  {
+    num:"II", s:"2", title:"Хувь хүн ба соёл", pages:"25–39",
+    secs:[
+      {n:"2.1", t:"Бид нутийнхаа ёв соёлоор бахархдаг", pg:25,
+       body:["Монгол хүн бүр өвөг дээдсээсээ уламжлан ирсэн баялаг соёл, түүхтэй. Уртын дуу, хөөмий, морин хуур, нүүдлийн соёл иргэншил зэрэг нь дэлхийд хосгүй өв юм.",
+              "Соёлоороо бахархах нь зөвхөн өнгөрсөн үеийг эргэн санах биш, тэр уламжлалыг амьдралдаа хэрэгжүүлж дараагийн үедээ хүргэх амлалт юм."],
+       kp:["Монголын соёл нь дэлхийн өвд бичигдсэн","Уламжлалыг хайрлаж, хамгаалах хэрэгтэй","Соёлоо дараагийн үед дамжуулах үүрэгтэй"]},
+      {n:"2.2", t:"Соёл бол хэм хэмжээ мөн", pg:30,
+       body:["Соёл нь зан заншил, уламжлал, хэм хэмжээний нийлбэр цогц юм. Хүмүүс нийгэмд хэрхэн харилцах, хэрхэн биеэ авч явах талаарх зан үйлийн дүрмийг соёл тодорхойлдог.",
+              "Монгол соёлд зочин хүндэтгэх, ахмадаа дээдлэх, байгалиа хамгаалах зэрэг нь хэм хэмжээний илрэл юм. Эдгээр хэм хэмжээ нь нийгмийн эв нэгдлийг хадгалахад тусалдаг."],
+       kp:["Соёл нь нийгмийн хэм хэмжээг тодорхойлно","Хэм хэмжээ нь хүмүүсийн харилцааг зохицуулдаг","Эерэг хэм хэмжээг дэмжиж хөгжүүлэх хэрэгтэй"]},
+      {n:"2.3", t:"Соёл хэрхэн өөрчлөгддөг вэ?", pg:35,
+       body:["Соёл нь хөлдүү биш, цаг үетэйгээ хамт хувьсан өөрчлөгддөг амьд тогтолцоо юм. Нийгмийн хэрэгцээ, технологийн хөгжил, бусад соёлтой харилцах нь соёлын өөрчлөлтийг бий болгодог.",
+              "Чухал нь эерэг өөрчлөлтийг хүлээн авахдаа гол өвөрмөц чанараа хадгалах явдал юм. Монгол соёл орчин үеийн хэрэгцээтэй уялдан хөгжихдөө уламжлалаа алдахгүй байх нь чухал."],
+       kp:["Соёл нь цаг хугацааны хамт хувьсдаг","Гадны нөлөөллийг шүүн авах нь ухаалаг","Уламжлалаа хадгалж, шинэчлэлийг хослуулна"]},
+      {n:"2.4", t:"Бүлгийн дүгнэлт", pg:39,
+       body:["Соёл нь хувь хүн болон нийгмийн биеийг бүрдүүлдэг чухал элемент юм. Монгол соёлоо хайрлаж, хамгаалж, дэлхийд таниулах нь эх орноо хайрлах илрэл болдог."],
+       kp:["Соёл нь хувь хүн ба нийгмийг холбоно","Монгол соёлыг дэлхийд таниулах үүрэгтэй","Соёлын хэм хэмжээ нь нийгмийн тогтвортой байдлыг хангана"]}
+    ]
+  },
+  {
+    num:"III", s:"3", title:"Хувь хүн ба эдийн засаг", pages:"43–59",
+    secs:[
+      {n:"3.1", t:"Орон нутгийн эдийн засгийн бүтцийн талаар бид юу мэдэх вэ?", pg:43,
+       body:["Орон нутгийн эдийн засаг нь газар тариалан, мал аж ахуй, үйлдвэрлэл, үйлчилгээний салбараас бүрддэг. Эдгээр салбарууд хоорондоо харилцан хамааралтай бөгөөд нийлээд орон нутгийн эдийн засгийн суурийг бүрдүүлдэг.",
+              "Эдийн засгийн бүтцийг ойлгох нь иргэдэд аль салбарт хөдөлмөрлөх, хөрөнгө оруулах, бизнес эрхлэх сонголт хийхэд тусалдаг."],
+       kp:["Олон талт эдийн засаг тогтвортой байдлыг хангана","Газар тариалан, үйлчилгээ, үйлдвэрлэл — гурван тулгуур","Эдийн засгийн мэдлэг нь ухаалаг шийдвэр гаргахад туслана"]},
+      {n:"3.2", t:"Орон нутгийн зах зээл", pg:51,
+       body:["Зах зээл нь бараа, үйлчилгээний солилцоо явагддаг газар бөгөөд хүн ам, орлого, хэрэгцээ шаардлагын харилцан үйлчлэлийг тусгадаг. Орон нутгийн зах зээл нь тухайн нутгийн хүмүүсийн амьжиргааны голлох эх үүсвэр болдог.",
+              "Зах зээлийн үнэ ханш, бараа бүтээгдэхүүний нийлүүлэлт, эрэлт хэрэгцээ зэрэг ойлголтуудыг мэдэх нь иргэдэд ухаалаг хэрэглэгч болоход тусалдаг."],
+       kp:["Зах зээл нь бараа, үйлчилгээний солилцооны газар","Эрэлт, нийлүүлэлт нь үнийг тодорхойлно","Ухаалаг хэрэглэгч болох нь чухал"]},
+      {n:"3.3", t:"Жижиг бизнесийн төсөл", pg:55,
+       body:["Жижиг бизнес нь орон нутгийн эдийн засгийн амин сүнс юм. Гар урлал, худалдаа, үйлчилгээний газар, хүнсний цех зэрэг жижиг бизнесүүд нь хөдөлмөр эрхлэлтийг нэмэгдүүлж, орон нутгийн мөнгийг дотооддоо эргэлдүүлдэг.",
+              "Бизнесийн санаа, бизнес төлөвлөгөө, санхүүжилт, маркетинг зэрэг ойлголтуудыг эрт эзэмшсэн хүүхдүүд ирээдүйд амжилттай аж ахуйч болдог."],
+       kp:["Жижиг бизнес орон нутгийн эдийн засгийг тэтгэнэ","Бизнес төлөвлөгөө нь амжилтын суурь","Аж ахуйчлалын ур чадварыг эрт хөгжүүлэх хэрэгтэй"]},
+      {n:"3.4", t:"Бүлгийн дүгнэлт", pg:59,
+       body:["Эдийн засгийн мэдлэгтэй иргэд нь зах зээлийн нөхцөлд ухаалаг шийдвэр гаргаж, хөдөлмөрийн зах зээлд өрсөлдөх чадвартай болдог. Жижиг бизнес эрхлэх нь орон нутагтаа хувь нэмрээ оруулах нэг чухал арга зам юм."],
+       kp:["Эдийн засгийн боловсрол нь практик чадвар","Орон нутгийн хөгжилд хувь нэмэр оруулах боломжтой","Жижиг бизнес нь том боломжийн эхлэл"]}
+    ]
+  },
+  {
+    num:"IV", s:"4", title:"Хүний эрх ба хууль", pages:"63–79",
+    secs:[
+      {n:"4.1", t:"Хүний эрхийн талаар тэмцэл түүхийг бүтцсэн нь", pg:63,
+       body:["Хүний эрхийн түүх нь хүмүүс зовлон зүдгүүр, тэгш бус байдлын эсрэг тэмцэж ялалт байгуулсан урт гинжин хэлхээ юм. Боолчлолын эсрэг тэмцэл, эмэгтэйчүүдийн эрхийн хөдөлгөөн, колончлолын эсрэг тэмцэл зэрэг нь хүний эрхийн хөгжлийн томоохон эргэлтүүд болсон.",
+              "1948 онд НҮБ-ын Хүний эрхийн түгээмэл тунхаглалыг батлснаар хүн бүр эрх тэгш, чөлөөтэй байх зарчмыг олон улсын хэмжээнд баталгаажуулсан."],
+       kp:["Хүний эрх бол тэмцлийн үр дүн","1948 оны НҮБ-ын Тунхаглал — чухал хубилгаан","Хүний эрхийн тэмцэл өнөөдөр ч үргэлжилж байна"]},
+      {n:"4.2", t:"Хүний эрхийн зарчмуудыг мэддэг үү?", pg:66,
+       body:["Хүний эрхийн үндсэн зарчмууд нь: бүх нийтийн байдал — хүн бүрт хамаарна; хуваагдашгүй байдал — нэг эрхийг нөгөөгөөс ялгаж болохгүй; хамтат байдал — эрх хоорондоо хамаарна.",
+              "Амьд явах эрх, боловсрол эзэмших эрх, эрүүл мэндийн тусламж авах эрх, санал бодлоо чөлөөтэй илэрхийлэх эрх зэрэг нь хүн бүрт хамаарах үндсэн эрхүүд юм."],
+       kp:["Хүний эрх нь бүх нийтийн, хуваагдашгүй","Амьдрах, боловсрол, эрүүл мэнд — үндсэн эрхүүд","Эрхээ мэдэх нь хамгаалалтын эхний алхам"]},
+      {n:"4.3", t:"Эрх тэгш байдал ягваад чухал вэ?", pg:70,
+       body:["Эрх тэгш байдал нь хүн бүрд адил боломж, адил хандлага олгодог нийгмийн шударга ёсны үндэс юм. Хэн ч угсаа, хүйс, шашин шүтлэг, эд баялагийн ялгаагаар ялгаварлан гадуурхагдах ёсгүй.",
+              "Эрх тэгш нийгэм нь илүү бүтээлч, хөгжингүй байдаг. Учир нь нийгмийн бүх гишүүд чадавхаа нийт хөгжилд зориулах боломжтой болдог."],
+       kp:["Эрх тэгш байдал нь шударга нийгмийн суурь","Ялгаварлан гадуурхалт нь хууль бус","Тэгш нийгэм нь хөгжингүй нийгэм"]},
+      {n:"4.4", t:"Хүний эрхийг хэрхэн хамгаалах нь эрэл", pg:74,
+       body:["Хүний эрхийг хамгаалах механизм нь олон улсын болон үндэсний хэмжээнд ажилладаг. НҮБ-ын хүний эрхийн байгуулллагууд, хүний эрхийн комисс, шүүх зэрэг нь хамгаалалтын тогтолцоонд орддог.",
+              "Иргэд өөрсдийн эрхийг мэдэж, эрх зөрчигдсөн тохиолдолд холбогдох байгуулллагад хандах нь чухал. Иргэний нийгмийн байгуулллагууд нь эрхийн хамгааллын чухал хүч болдог."],
+       kp:["Олон улсын болон үндэсний хамгаалалтын тогтолцоо байна","Иргэд өөрсдийн эрхийг хамгаалж чадна","Иргэний нийгэм нь эрхийн харуул"]},
+      {n:"4.5", t:"Хүний эрхийг хангах нь нутгийн захиргааны үүрэг болох нь", pg:76,
+       body:["Орон нутгийн захиргаа нь иргэдийн үндсэн эрхийг хангах үүрэгтэй. Цэвэр усны хангамж, боловсролын тэгш боломж, нийгмийн халамж, эрүүл мэндийн үйлчилгээ зэрэг нь захиргааны үндсэн үүрэгт багтдаг.",
+              "Иргэд нутгийн захиргааг хянаж, шаардлага тавих эрхтэй. Захиргаанд хариуцлага тооцох нь ардчилсан нийгмийн чухал элемент юм."],
+       kp:["Нутгийн захиргаа нь иргэдийн эрхийг хамгаалах үүрэгтэй","Иргэд захиргааг хянах эрхтэй","Хариуцлагатай засаглал нь хөгжлийн түлхүүр"]},
+      {n:"4.6", t:"Бүлгийн дүгнэлт — Хүний эрхэд зөлтэй орон нутаг", pg:79,
+       body:["Хүний эрхийг хүндэтгэдэг орон нутаг нь иргэдийнхээ аз жаргал, хөгжил цэцэглэлтийг хангадаг. Эрхийн тухай мэдлэгтэй, эрхийнхээ төлөө тэмцдэг идэвхтэй иргэд нь ардчилсан нийгмийн тулгуур юм."],
+       kp:["Хүний эрхийг хүндэтгэх нь нийгмийн дэвшлийн үндэс","Мэдлэгтэй иргэд нь эрхийнхээ харуул","Орон нутгийн хөгжил нь эрхийн баталгаанаас эхэлнэ"]}
+    ]
+  },
+  {
+    num:"V", s:"5", title:"Орон нутгийн удирдлага", pages:"82–94",
+    secs:[
+      {n:"5.1", t:"Орон нутгийн удирдлагын эрх мэдэл хаанаас авдаг вэ?", pg:82,
+       body:["Ардчилсан нийгэмд засгийн эрх мэдэл иргэдээс эх авдаг. Сонгуулиар сонгогдсон удирдлага нь иргэдийн итгэлцлийг авч, тэдний нэрийн өмнөөс шийдвэр гаргах эрх олж авдаг.",
+              "Орон нутгийн засаг захиргаа нь улсын засаг захиргааны нэг шат бөгөөд тухайн нутгийн иргэдийн амьдрал, хөгжилд хамгийн ойрхон холбогдсон нэгж юм."],
+       kp:["Засгийн эрх мэдэл иргэдийн итгэлцлээс үүснэ","Сонгууль нь ардчиллын үндсэн механизм","Орон нутгийн засаг иргэдэд хамгийн ойр"]},
+      {n:"5.2", t:"Орон нутагт тулгамдаж буй асуудлыг хэрхэн шийдвэрлэх вэ?", pg:87,
+       body:["Орон нутгийн асуудлыг шийдвэрлэхэд иргэд болон удирдлагын хамтын ажиллагаа зайлшгүй шаардлагатай. Хурал зөвлөгөөн, иргэдийн саналыг авах, нийтийн ажил зэрэг нь хамтын шийдлийн жишээ юм.",
+              "Асуудлыг тодорхойлох, шийдлийн хувилбар боловсруулах, хэрэгжүүлэх, үр дүнг үнэлэх — энэ дөрвөн алхам нь аливаа асуудлыг шийдвэрлэх үндсэн арга юм."],
+       kp:["Иргэд болон удирдлагын хамтын ажиллагаа чухал","Асуудлыг системтэйгээр шийдвэрлэх","Үр дүнг тасралтгүй үнэлж, засч сайжруулна"]},
+      {n:"5.3", t:"Орон нутгийн түвшинд шийдвэр гаргахад бид хэрхэн оролцох вэ?", pg:90,
+       body:["Иргэд санал хураалтад оролцох, нутгийн иргэдийн хуралд суух, өргөдөл гомдол гаргах, сонгуульд нэр дэвшигчийг дэмжих зэргээр шийдвэр гаргалтад оролцох олон боломжтой.",
+              "Залуус өөрсдийн насны хэрэгцээ, асуудлыг хамгийн сайн мэддэг тул залуучуудын санал нь орон нутгийн шийдвэрт чухал хувь нэмэр оруулдаг."],
+       kp:["Санал хураалт, хурал, өргөдөл — оролцооны хэлбэрүүд","Залуучуудын дуу хоолой нийгэмд чухал","Идэвхтэй иргэн байхыг хүн бүр эрмэлзэх ёстой"]},
+      {n:"5.4", t:"Бүлгийн дүгнэлт", pg:94,
+       body:["Орон нутгийн удирдлага нь иргэдийн итгэлцэл, оролцол, хамтын хүч дээр суурилдаг. Иргэд мэдлэгтэй, идэвхтэй байх тусам удирдлага илүү хариуцлагатай, үр дүнтэй ажилладаг.",
+              "Ирээдүйн идэвхтэй иргэн болохын тулд орон нутгийнхаа асуудалд сонирхолтой хандаж, шийдвэр гаргалтад оролцох дадлага эзэмших нь чухал юм."],
+       kp:["Хариуцлагатай засаглал нь иргэдийн идэвхээс хамаарна","Орон нутгийн хөгжил нь хамтын үр дүн","Идэвхтэй иргэн болох нь хүн бүрийн үүрэг"]}
+    ]
+  }
+];
+
+let curView='rm', curCh=0, visited=new Set([0]);
+
+function buildSidebar(){
+  document.getElementById('sb-nav').innerHTML = CHS.map((ch,ci)=>`
+    <div>
+      <button class="nc-btn ${ci===0?'active open':''}" id="nc-${ci}" onclick="ncClick(${ci})">
+        <span class="nc-dot" id="nd-${ci}">${ch.s}</span>
+        <span class="nc-info">
+          <div class="nc-num">БҮЛЭГ ${ch.num}</div>
+          <div class="nc-title">${ch.title}</div>
+        </span>
+        <span class="nc-arrow">›</span>
+      </button>
+      <div class="ns-wrap ${ci===0?'open':''}" id="ns-${ci}">
+        ${ch.secs.map((s,si)=>`
+          <button class="ns-btn ${ci===0&&si===0?'active':''}" id="ns-${ci}-${si}" onclick="goSec(${ci},${si})">
+            <span class="ns-num">${s.n}</span><span>${s.t}</span>
+          </button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function ncClick(ci){
+  const ns=document.getElementById(`ns-${ci}`);
+  const nb=document.getElementById(`nc-${ci}`);
+  const wasOpen=ns.classList.contains('open');
+  document.querySelectorAll('.ns-wrap').forEach(e=>e.classList.remove('open'));
+  document.querySelectorAll('.nc-btn').forEach(e=>e.classList.remove('open'));
+  if(!wasOpen){ns.classList.add('open');nb.classList.add('open');}
+  goCh(ci);
+}
+
+function goCh(ci){
+  curCh=ci;
+  document.querySelectorAll('.nc-btn').forEach((e,i)=>e.classList.toggle('active',i===ci));
+  visited.add(ci);
+  updateProg();
+  switchView('rd');
+  renderReader(ci,0);
+}
+
+function goSec(ci,si){
+  goCh(ci);
+  setTimeout(()=>{
+    const el=document.getElementById(`sb-${si}`);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  },120);
+  document.querySelectorAll('.ns-btn').forEach(e=>e.classList.remove('active'));
+  const nb=document.getElementById(`ns-${ci}-${si}`);
+  if(nb) nb.classList.add('active');
+}
+
+function switchView(v){
+  curView=v;
+  const rm=document.getElementById('rm-view');
+  const rd=document.getElementById('rd-view');
+  document.getElementById('tab-rm').classList.toggle('active',v==='rm');
+  document.getElementById('tab-rd').classList.toggle('active',v==='rd');
+  if(v==='rm'){
+    rm.classList.remove('hidden'); rd.classList.remove('active');
+    document.getElementById('bc').innerHTML='Нүүр хуудас';
+  } else {
+    rm.classList.add('hidden'); rd.classList.add('active');
+    document.getElementById('bc').innerHTML=`Бүлэг ${CHS[curCh].num} › <span>${CHS[curCh].title}</span>`;
+  }
+  document.getElementById('content').scrollTop=0;
+}
+
+function renderReader(ci,si){
+  const ch=CHS[ci];
+  const prev=ci>0?`<button class="rf-btn" onclick="goCh(${ci-1})">← Өмнөх бүлэг</button>`:'<span></span>';
+  const next=ci<CHS.length-1?`<button class="rf-btn primary" onclick="goCh(${ci+1})">Дараагийн бүлэг →</button>`:`<button class="rf-btn primary" onclick="switchView('rm')">Замын зураг ↗</button>`;
+  document.getElementById('rd-view').innerHTML=`
+    <div class="ch-nav">
+      <button class="ch-back" onclick="switchView('rm')">← Замын зураг</button>
+      <div class="ch-spacer"></div>
+      <span class="ch-counter">Бүлэг ${ci+1} / ${CHS.length}</span>
+    </div>
+    <div class="ch-label">НИЙГМИЙН СУДЛАЛ · Н.СОЁМБО</div>
+    <div class="ch-title">БҮЛЭГ ${ch.num}: ${ch.title}</div>
+    ${ch.secs.map((s,i)=>`
+      <div class="sec-block" id="sb-${i}">
+        <div class="sec-hd">
+          <div class="sec-icon">${s.n}</div>
+          <div class="sec-htitle">${s.t}</div>
+          <div class="sec-hpg">тал. ${s.pg}</div>
+        </div>
+        <div class="sec-body">
+          ${s.body.map(p=>`<p>${p}</p>`).join('')}
+          <div class="kp-box">
+            <div class="kp-lbl">Гол санаанууд</div>
+            ${s.kp.map(k=>`<div class="kp-row"><span class="kp-dot"></span><span>${k}</span></div>`).join('')}
+          </div>
+        </div>
+      </div>`).join('')}
+    <div class="dugnel">
+      <div class="dugnel-lbl">Бүлгийн дүгнэлт</div>
+      <p>${ch.secs[ch.secs.length-1].body[0]}</p>
+    </div>
+    <div class="rd-footer">${prev}${next}</div>`;
+}
+
+function buildRoadmap(){
+  const t=document.getElementById('rm-track');
+  t.innerHTML='<div class="rm-vline"></div>'+CHS.map((ch,ci)=>`
+    <div class="rm-stop" id="rs-${ci}">
+      <div class="rm-dot" onclick="rmToggle(${ci})"></div>
+      <div class="rm-hd" onclick="rmToggle(${ci})">
+        <span class="rm-badge">БҮЛЭГ ${ch.num}</span>
+        <span class="rm-ttl">${ch.title}</span>
+        <span class="rm-pg">тал. ${ch.pages}</span>
+        <span class="rm-arr">▾</span>
+      </div>
+      <div class="rm-body" id="rb-${ci}">
+        <div class="rm-bi">
+          ${ch.secs.map((s,si)=>`
+            <div class="rm-sec" onclick="goSec(${ci},${si})">
+              <span class="rm-snum">${s.n}</span>
+              <span class="rm-stitle">${s.t}</span>
+              <span class="rm-spg">тал. ${s.pg}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function rmToggle(ci){
+  const st=document.getElementById(`rs-${ci}`);
+  const wasOpen=st.classList.contains('open');
+  document.querySelectorAll('.rm-stop').forEach(e=>e.classList.remove('open'));
+  if(!wasOpen) st.classList.add('open');
+}
+
+function updateProg(){
+  const pct=Math.round(visited.size/CHS.length*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-lbl').textContent=visited.size+' / '+CHS.length+' бүлэг уншсан';
+}
+
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  if(window.innerWidth<=640) sb.classList.toggle('mob-open');
+  else sb.classList.toggle('collapsed');
+}
+
+buildSidebar();
+buildRoadmap();
+renderReader(0,0);
+updateProg();
+</script>
+</body>
+</html>
